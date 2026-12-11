@@ -70,6 +70,19 @@ padding:14px 4px;border-bottom:1px solid var(--line);cursor:pointer;
 .customerList .kana{font-size:12px;color:var(--ink-soft);}
 .customerList .rank{font-size:11.5px;background:var(--accent-soft);color:var(--accent-ink);padding:3px 9px;border-radius:999px;}
 .customerList .cnt{font-size:11.5px;color:var(--ink-soft);margin-left:8px;}
+.customerList .meta{font-size:11.5px;color:var(--ink-soft);margin-top:2px;}
+.allergyBadge{display:inline-block;font-size:11px;font-weight:700;background:#F8E4E4;color:var(--danger);padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:1px;}
+.allergyBox{background:#F8E4E4;border:1.5px solid var(--danger);color:#7A1F1F;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:13.5px;white-space:pre-line;}
+.allergyBox b{display:block;font-size:12px;margin-bottom:2px;}
+.profStats{font-size:12.5px;color:var(--ink-soft);margin-top:8px;}
+.since{display:inline-block;font-size:11.5px;font-weight:600;background:var(--accent-soft);color:var(--accent-ink);padding:2px 9px;border-radius:999px;margin-left:8px;vertical-align:1px;}
+.buyList{margin:2px 0 0;padding:0;list-style:none;font-size:13px;}
+.buyList li{display:flex;justify-content:space-between;gap:8px;padding:2px 0;}
+.buyList .tot{border-top:1px dashed var(--line);margin-top:3px;padding-top:4px;font-weight:600;}
+.buyRow{display:grid;grid-template-columns:1fr 52px 84px 30px;gap:6px;margin-bottom:6px;align-items:center;}
+.buyRow input{width:100%;min-width:0;}
+.buyRow .rmBuy{background:none;border:1px solid var(--line);border-radius:8px;height:36px;color:var(--warn);font-size:15px;cursor:pointer;}
+.buyHead{display:grid;grid-template-columns:1fr 52px 84px 30px;gap:6px;font-size:11px;color:var(--ink-soft);margin-bottom:2px;}
 .empty{color:var(--ink-soft);font-size:13.5px;text-align:center;padding:30px 10px;}
 
 .backRow{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
@@ -172,8 +185,10 @@ footer{text-align:center;font-size:11.5px;color:var(--ink-soft);margin-top:20px;
 <div class="profileKana" id="profKana"></div>
 <div class="profileRank" id="profRank"></div>
 </div>
-<button class="btn small ghost" id="editProfileBtn">名前を訂正</button>
+<button class="btn small ghost" id="editProfileBtn">情報を編集</button>
 </div>
+<div class="allergyBox hidden" id="profAllergy"></div>
+<div class="profStats" id="profStats"></div>
 </div>
 
 <div id="editProfileCard" class="card hidden">
@@ -181,6 +196,7 @@ footer{text-align:center;font-size:11.5px;color:var(--ink-soft);margin-top:20px;
 <label class="field"><span>お名前</span><input type="text" id="editName"></label>
 <label class="field"><span>ふりがな(カナ)</span><input type="text" id="editKana" placeholder="例：タナカハナコ"></label>
 <label class="field"><span>お客様ランク(任意)</span><input type="text" id="editRank" placeholder="例：VIP"></label>
+<label class="field"><span>アレルギー・施術の注意(任意)</span><textarea id="editAllergy" rows="2" placeholder="例：アクリルモノマーでかゆみ / ニッケルアレルギー"></textarea><div class="hint">ジェル・アクリル・金属・ラテックスなど。健康に関わる情報なので、お客様の了承を得てから記入してください。入力すると一覧とカルテに「⚠アレルギー」の印が出ます。</div></label>
 <div class="grid2">
 <button class="btn secondary" id="cancelEditProfile">キャンセル</button>
 <button class="btn" id="saveEditProfile">保存</button>
@@ -216,6 +232,13 @@ footer{text-align:center;font-size:11.5px;color:var(--ink-soft);margin-top:20px;
 <input type="text" id="visitGel" placeholder="例：カラー：〇〇 / パーツ：△△">
 </label>
 
+<div class="field"><span>購入ネイル用品(任意)</span>
+<div class="buyHead"><span>商品名</span><span>個数</span><span>金額(1個)</span><span></span></div>
+<div id="buyRows"></div>
+<button class="btn small secondary" type="button" id="addBuyBtn">＋ 商品を追加</button>
+<div class="hint" id="buyTotal"></div>
+</div>
+
 <label class="field"><span>メモ(会話内容など)</span>
 <div class="memoWrap">
 <textarea id="visitMemo" placeholder="会話の内容やお客様の要望などを記入"></textarea>
@@ -239,6 +262,7 @@ footer{text-align:center;font-size:11.5px;color:var(--ink-soft);margin-top:20px;
 <label class="field"><span>お名前</span><input type="text" id="newName" placeholder="例：田中 花子"></label>
 <label class="field"><span>ふりがな(カナ)</span><input type="text" id="newKana" placeholder="例：タナカハナコ"></label>
 <label class="field"><span>お客様ランク(任意)</span><input type="text" id="newRank" placeholder="例：VIP"></label>
+<label class="field"><span>アレルギー・施術の注意(任意)</span><textarea id="newAllergy" rows="2" placeholder="例：アクリルモノマーでかゆみ / ニッケルアレルギー"></textarea><div class="hint">ジェル・アクリル・金属・ラテックスなど。健康に関わる情報なので、お客様の了承を得てから記入してください。入力すると一覧とカルテに「⚠アレルギー」の印が出ます。</div></label>
 <button class="btn full" id="createCustomerBtn">登録する</button>
 </div>
 </div>
@@ -291,6 +315,23 @@ const d = new Date();
 const p = n=>String(n).padStart(2,'0');
 return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`; // 端末のローカル日付(日本時間)
 }
+
+// ---------- 日数・購入の計算 ----------
+function daysBetween(a, b){ // 'YYYY-MM-DD' 同士の日数差(b - a)
+const pa=a.split('-').map(Number), pb=b.split('-').map(Number);
+return Math.round((Date.UTC(pb[0],pb[1]-1,pb[2]) - Date.UTC(pa[0],pa[1]-1,pa[2]))/86400000);
+}
+function agoLabel(date){
+const d = daysBetween(date, todayStr());
+return d<=0 ? (d===0?'今日':'予定') : `${d}日前`;
+}
+function lastVisitOf(cid){
+const today = todayStr();
+const ds = visits.filter(v=>v.customerId===cid && v.date<=today).map(v=>v.date).sort();
+return ds.length ? ds[ds.length-1] : null;
+}
+function yen(n){ return '¥' + (Number(n)||0).toLocaleString('ja-JP'); }
+function buyTotal(list){ return (list||[]).reduce((t,b)=> t + (b.qty||0)*(b.price||0), 0); }
 
 // ---------- 自動保存(IndexedDB。写真が多くても保存できるよう localStorage は使わない) ----------
 const DB_NAME = 'CustomerCardDB', DB_STORE = 'kv', DB_KEY = 'state';
@@ -449,8 +490,10 @@ list.sort((a,b)=> toKatakana(a.kana).localeCompare(toKatakana(b.kana), 'ja'));
 
 $('customerList').innerHTML = list.map(c=>{
 const cnt = visits.filter(v=>v.customerId===c.id).length;
+const last = lastVisitOf(c.id);
 return `<li data-id="${c.id}">
-<div><div class="name">${esc(c.name)}</div><div class="kana">${esc(c.kana||'')}</div></div>
+<div><div class="name">${esc(c.name)}${c.allergy?'<span class="allergyBadge">⚠アレルギー</span>':''}</div><div class="kana">${esc(c.kana||'')}</div>
+<div class="meta">${last ? `最終来店 ${esc(last.replace(/-/g,'/'))}(${agoLabel(last)})` : '来店記録なし'}</div></div>
 <div style="display:flex;align-items:center;">
 ${c.rank?`<span class="rank">${esc(c.rank)}</span>`:''}
 <span class="cnt">${cnt}件</span>
@@ -477,6 +520,12 @@ $('profName').textContent = c.name;
 $('profKana').textContent = c.kana||'';
 $('profRank').textContent = c.rank||'';
 $('profRank').classList.toggle('hidden', !c.rank);
+$('profAllergy').innerHTML = c.allergy ? `<b>⚠ アレルギー・施術の注意</b>${esc(c.allergy)}` : '';
+$('profAllergy').classList.toggle('hidden', !c.allergy);
+const cv = visits.filter(v=>v.customerId===id);
+const last = lastVisitOf(id);
+const bt = cv.reduce((t,v)=> t + buyTotal(v.purchases), 0);
+$('profStats').textContent = (last ? `最終来店 ${last.replace(/-/g,'/')}(${agoLabel(last)})・来店${cv.length}回` : '来店記録なし') + (bt ? `・物販の購入合計 ${yen(bt)}` : '');
 $('editProfileCard').classList.add('hidden');
 renderVisitList();
 showView('profileView');
@@ -487,6 +536,7 @@ const c = customers.find(c=>c.id===currentCustomerId);
 $('editName').value = c.name;
 $('editKana').value = c.kana||'';
 $('editRank').value = c.rank||'';
+$('editAllergy').value = c.allergy||'';
 $('editProfileCard').classList.remove('hidden');
 });
 $('cancelEditProfile').addEventListener('click', ()=> $('editProfileCard').classList.add('hidden') );
@@ -495,7 +545,7 @@ const name = $('editName').value.trim();
 if(!name){ showError('お名前を入力してください。'); return; }
 clearError();
 const c = customers.find(c=>c.id===currentCustomerId);
-c.name = name; c.kana = $('editKana').value.trim(); c.rank = $('editRank').value.trim();
+c.name = name; c.kana = $('editKana').value.trim(); c.rank = $('editRank').value.trim(); c.allergy = $('editAllergy').value.trim();
 markDirty();
 $('editProfileCard').classList.add('hidden');
 openProfile(currentCustomerId);
@@ -530,11 +580,15 @@ showOk('お客様を削除しました。');
 
 function renderVisitList(){
 const list = visits.filter(v=>v.customerId===currentCustomerId).sort((a,b)=> b.date.localeCompare(a.date) || b.id-a.id);
+const asc = [...list].sort((a,b)=> a.date.localeCompare(b.date) || a.id-b.id);
+const sinceOf = {};
+asc.forEach((v,i)=>{ sinceOf[v.id] = i===0 ? '初回' : (()=>{ const d=daysBetween(asc[i-1].date, v.date); return d===0?'同日':`${d}日ぶり`; })(); });
 $('visitList').innerHTML = list.map(v=>`
 <div class="visitCard">
-<div class="visitDate">${esc(v.date)}</div>
+<div class="visitDate">${esc(v.date)}<span class="since">${sinceOf[v.id]}</span></div>
 ${v.photos && v.photos.length ? `<div class="photoRow">${v.photos.filter(safeImg).map(p=>`<img src="${esc(p)}" alt="ネイル写真">`).join('')}</div>` : ''}
 ${v.gel ? `<div class="visitField"><b>使用ジェル・パーツ</b>${esc(v.gel)}</div>` : ''}
+${v.purchases && v.purchases.length ? `<div class="visitField"><b>購入ネイル用品</b><ul class="buyList">${v.purchases.map(b=>`<li><span>${esc(b.name)}${b.qty>1?` ×${b.qty}`:''}</span><span>${yen(b.qty*b.price)}</span></li>`).join('')}${v.purchases.length>1?`<li class="tot"><span>合計</span><span>${yen(buyTotal(v.purchases))}</span></li>`:''}</ul></div>` : ''}
 ${v.memo ? `<div class="visitField"><b>メモ</b>${esc(v.memo).replace(/\n/g,'<br>')}</div>` : ''}
 <div class="visitActions">
 <button class="btn small ghost" data-edit="${v.id}">編集</button>
@@ -576,11 +630,13 @@ $('visitDate').value = v.date;
 $('visitGel').value = v.gel||'';
 $('visitMemo').value = v.memo||'';
 pendingPhotos = [...(v.photos||[])];
+setBuyRows(v.purchases||[]);
 } else {
 $('visitFormTitle').textContent = '来店記録を追加';
 $('visitDate').value = todayStr();
 $('visitGel').value = '';
 $('visitMemo').value = '';
+setBuyRows([]);
 }
 renderPhotoPreview();
 showView('visitFormView');
@@ -588,6 +644,32 @@ showView('visitFormView');
 $('addVisitBtn').addEventListener('click', ()=> openVisitForm(null) );
 $('backToProfile').addEventListener('click', ()=> openProfile(currentCustomerId) );
 $('cancelVisit').addEventListener('click', ()=> openProfile(currentCustomerId) );
+
+// ---------- 購入ネイル用品の入力 ----------
+function buyRowHtml(b){
+return `<div class="buyRow"><input type="text" class="bName" placeholder="例：キューティクルオイル" value="${esc(b.name||'')}"><input type="number" class="bQty" inputmode="numeric" min="1" value="${b.qty||1}"><input type="number" class="bPrice" inputmode="numeric" min="0" placeholder="円" value="${b.price?b.price:''}"><button type="button" class="rmBuy" aria-label="この商品を外す">×</button></div>`;
+}
+function setBuyRows(list){ $('buyRows').innerHTML = list.map(buyRowHtml).join(''); updateBuyTotal(); }
+function readBuyRows(){
+return [...$('buyRows').querySelectorAll('.buyRow')].map(r=>({
+name: r.querySelector('.bName').value.trim(),
+qty: Math.max(1, Math.floor(Number(r.querySelector('.bQty').value)||1)),
+price: Math.max(0, Math.round(Number(r.querySelector('.bPrice').value)||0))
+})).filter(b=>b.name);
+}
+function updateBuyTotal(){
+const t = buyTotal(readBuyRows());
+$('buyTotal').textContent = t ? `合計 ${yen(t)}` : '';
+}
+$('addBuyBtn').addEventListener('click', ()=>{
+$('buyRows').insertAdjacentHTML('beforeend', buyRowHtml({}));
+const rows = $('buyRows').querySelectorAll('.bName'); rows[rows.length-1].focus();
+});
+$('buyRows').addEventListener('input', updateBuyTotal);
+$('buyRows').addEventListener('click', (e)=>{
+const b = e.target.closest('.rmBuy'); if(!b) return;
+b.parentElement.remove(); updateBuyTotal();
+});
 
 function renderPhotoPreview(){
 $('photoPreview').innerHTML = pendingPhotos.map((p,i)=>`
@@ -648,11 +730,12 @@ if(editingVisitId){
 const v = visits.find(v=>v.id===editingVisitId);
 v.date = date; v.gel = $('visitGel').value.trim(); v.memo = $('visitMemo').value.trim();
 v.photos = [...pendingPhotos];
+v.purchases = readBuyRows();
 } else {
 visits.push({
 id: idCounter++, customerId: currentCustomerId, date,
 gel: $('visitGel').value.trim(), memo: $('visitMemo').value.trim(),
-photos: [...pendingPhotos]
+photos: [...pendingPhotos], purchases: readBuyRows()
 });
 }
 markDirty();
@@ -694,7 +777,7 @@ else{ rec.start(); listening=true; micBtn.classList.add('listening'); }
 
 // ---------- new customer ----------
 $('fabAddBtn').addEventListener('click', ()=>{
-$('newName').value=''; $('newKana').value=''; $('newRank').value='';
+$('newName').value=''; $('newKana').value=''; $('newRank').value=''; $('newAllergy').value='';
 showView('newCustomerView');
 });
 $('backFromNew').addEventListener('click', ()=>{ renderCustomerList(); showView('listView'); });
@@ -704,7 +787,7 @@ const kana = $('newKana').value.trim();
 if(!name){ showError('お名前を入力してください。'); return; }
 clearError();
 const id = idCounter++;
-customers.push({id, name, kana, rank: $('newRank').value.trim()});
+customers.push({id, name, kana, rank: $('newRank').value.trim(), allergy: $('newAllergy').value.trim()});
 markDirty();
 renderCustomerList();
 openProfile(id);
@@ -732,7 +815,7 @@ const cs = [], seenC = new Set();
 data.customers.forEach(c=>{
 if(c && Number.isInteger(c.id) && typeof c.name==='string' && !seenC.has(c.id)){
 seenC.add(c.id);
-cs.push({id:c.id, name:c.name, kana:str(c.kana), rank:str(c.rank)});
+cs.push({id:c.id, name:c.name, kana:str(c.kana), rank:str(c.rank), allergy:str(c.allergy)});
 }
 });
 const vs = [], seenV = new Set();
@@ -740,7 +823,10 @@ data.visits.forEach(v=>{
 if(v && Number.isInteger(v.id) && seenC.has(v.customerId) && !seenV.has(v.id) && typeof v.date==='string'){
 seenV.add(v.id);
 vs.push({id:v.id, customerId:v.customerId, date:v.date, gel:str(v.gel), memo:str(v.memo),
-photos: Array.isArray(v.photos) ? v.photos.filter(safeImg) : []});
+photos: Array.isArray(v.photos) ? v.photos.filter(safeImg) : [],
+purchases: Array.isArray(v.purchases) ? v.purchases.filter(b=>b && typeof b.name==='string' && b.name.trim()).map(b=>({
+name:b.name.trim(), qty:Math.max(1, Math.floor(Number(b.qty)||1)), price:Math.max(0, Math.round(Number(b.price)||0))
+})) : []});
 }
 });
 let maxId = 0;
