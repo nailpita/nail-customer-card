@@ -83,6 +83,29 @@ padding:14px 4px;border-bottom:1px solid var(--line);cursor:pointer;
 .buyRow input{width:100%;min-width:0;}
 .buyRow .rmBuy{background:none;border:1px solid var(--line);border-radius:8px;height:36px;color:var(--warn);font-size:15px;cursor:pointer;}
 .buyHead{display:grid;grid-template-columns:1fr 52px 84px 30px;gap:6px;font-size:11px;color:var(--ink-soft);margin-bottom:2px;}
+.careSec{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:14px;font-size:12.5px;color:var(--ink-soft);}
+.careSec>span{display:block;font-weight:600;color:var(--ink);margin-bottom:4px;}
+.careAddRow{display:flex;gap:8px;align-items:center;margin:10px 0;}
+.careAddRow select{width:auto;flex:0 0 96px;}
+.careAddRow .btn{flex:1;}
+.careRef{margin-top:8px;}
+.careRef .refRow{display:flex;gap:8px;overflow-x:auto;}
+.capImg{position:relative;flex:0 0 auto;}
+.capImg img{width:88px;height:88px;object-fit:cover;border-radius:10px;border:1px solid var(--line);display:block;}
+.capImg .cap{position:absolute;left:4px;bottom:4px;background:rgba(43,35,32,.72);color:#fff;font-size:10.5px;padding:1px 6px;border-radius:6px;}
+.capImg .rm{position:absolute;top:-6px;right:-6px;background:var(--warn);color:#fff;border:none;border-radius:50%;width:20px;height:20px;font-size:11px;cursor:pointer;}
+.careRow{display:flex;gap:8px;overflow-x:auto;margin:2px 0 6px;padding-top:6px;}
+.priceLine{display:flex;justify-content:space-between;font-size:13.5px;}
+.cmpGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.cmpHead{font-size:12px;font-weight:700;color:var(--accent-ink);text-align:center;}
+.cmpLabel{grid-column:1/3;font-size:12.5px;font-weight:700;margin-top:10px;border-top:1px solid var(--line);padding-top:8px;}
+.cmpCell img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:10px;border:1px solid var(--line);display:block;cursor:zoom-in;}
+.cmpCell .none{aspect-ratio:1/1;border:1.5px dashed var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:11.5px;color:var(--ink-soft);text-align:center;padding:6px;}
+.cmpNote{font-size:12px;color:var(--ink-soft);margin-top:4px;white-space:pre-line;}
+.zoomBack{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:120;display:flex;align-items:center;justify-content:center;padding:12px;}
+.zoomBack img{max-width:100%;max-height:100%;border-radius:8px;}
+.zoomBack .zc{position:absolute;top:14px;right:14px;background:#fff;border:none;border-radius:50%;width:36px;height:36px;font-size:18px;cursor:pointer;}
+[data-zoom]{cursor:zoom-in;}
 .empty{color:var(--ink-soft);font-size:13.5px;text-align:center;padding:30px 10px;}
 
 .backRow{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
@@ -203,6 +226,16 @@ footer{text-align:center;font-size:11.5px;color:var(--ink-soft);margin-top:20px;
 </div>
 </div>
 
+<div class="card hidden" id="compareCard">
+<h2>深爪ケアの比較(前回と今回)</h2>
+<div class="grid2">
+<label class="field"><span>比べる日</span><select id="cmpA"></select></label>
+<label class="field"><span>今回</span><select id="cmpB"></select></label>
+</div>
+<div id="cmpBody"></div>
+<div class="hint">写真をタップすると大きく表示します。</div>
+</div>
+
 <h2 style="font-family:'Zen Kaku Gothic New',sans-serif;font-size:15px;margin:18px 0 10px;">来店記録</h2>
 <div id="visitList"></div>
 <div id="visitEmpty" class="empty hidden">まだ来店記録がありません。</div>
@@ -221,12 +254,29 @@ footer{text-align:center;font-size:11.5px;color:var(--ink-soft);margin-top:20px;
 
 <label class="field"><span>来店日</span><input type="date" id="visitDate"></label>
 
+<div class="grid2">
+<label class="field"><span>施術メニュー(任意)</span><input type="text" id="visitMenu" placeholder="例：深爪ケア"></label>
+<label class="field"><span>施術料金(円)</span><input type="number" id="visitPrice" inputmode="numeric" min="0" placeholder="例：6600"></label>
+</div>
+
 <label class="field"><span>ネイルの写真</span></label>
 <label class="photoPicker" id="photoPickerLabel">
 <input type="file" id="photoInput" accept="image/*" multiple>
 <span>📷 タップして写真を追加(撮影・アルバムから選択・複数選択可)</span>
 </label>
 <div class="photoPreview" id="photoPreview"></div>
+
+<div class="careSec">
+<span>深爪ケア 比較用の写真(任意)</span>
+毎回<b>同じ指・同じ角度・同じ明るさ</b>で撮ると、前回と並べたときに変化が分かりやすくなります。
+<div class="careRef" id="careRef"></div>
+<div class="careAddRow">
+<select id="careLabel"><option>右手</option><option>左手</option><option>右足</option><option>左足</option><option>その他</option></select>
+<label class="btn small secondary">📷 写真を追加<input type="file" id="careInput" accept="image/*" multiple style="display:none;"></label>
+</div>
+<div class="careRow" id="carePreview"></div>
+<label class="field" style="margin:6px 0 0;"><span>爪の状態メモ(任意)</span><input type="text" id="careNote" placeholder="例：右人差し指 ピンク部分が約1mm伸びた"></label>
+</div>
 
 <label class="field"><span>使用ジェル・パーツ</span>
 <input type="text" id="visitGel" placeholder="例：カラー：〇〇 / パーツ：△△">
@@ -291,6 +341,8 @@ footer{text-align:center;font-size:11.5px;color:var(--ink-soft);margin-top:20px;
 </div>
 </div>
 
+<div class="zoomBack hidden" id="zoomBack"><img id="zoomImg" alt="拡大写真"><button class="zc" id="zoomClose" aria-label="閉じる">×</button></div>
+
 <script>
 // ---------- state ----------
 let customers = []; // {id, name, kana, rank}
@@ -299,6 +351,7 @@ let idCounter = 1;
 let currentCustomerId = null;
 let editingVisitId = null;
 let pendingPhotos = [];
+let pendingCare = []; // 深爪ケア比較用 {src, label}
 let dirty = false; // 保存していない変更があるか
 
 const $ = (id)=>document.getElementById(id);
@@ -329,6 +382,11 @@ function lastVisitOf(cid){
 const today = todayStr();
 const ds = visits.filter(v=>v.customerId===cid && v.date<=today).map(v=>v.date).sort();
 return ds.length ? ds[ds.length-1] : null;
+}
+function careOf(v){ return (v.carePhotos||[]).filter(c=>c && safeImg(c.src)); }
+function visitTotal(v){ return (v.price||0) + buyTotal(v.purchases); }
+function capImgHtml(c, rmIndex){
+return `<div class="capImg"><img src="${esc(c.src)}" alt="${esc(c.label)}の写真" data-zoom="1"><span class="cap">${esc(c.label)}</span>${rmIndex!=null?`<button class="rm" type="button" data-ci="${rmIndex}" aria-label="写真を外す">×</button>`:''}</div>`;
 }
 function yen(n){ return '¥' + (Number(n)||0).toLocaleString('ja-JP'); }
 function buyTotal(list){ return (list||[]).reduce((t,b)=> t + (b.qty||0)*(b.price||0), 0); }
@@ -525,7 +583,10 @@ $('profAllergy').classList.toggle('hidden', !c.allergy);
 const cv = visits.filter(v=>v.customerId===id);
 const last = lastVisitOf(id);
 const bt = cv.reduce((t,v)=> t + buyTotal(v.purchases), 0);
-$('profStats').textContent = (last ? `最終来店 ${last.replace(/-/g,'/')}(${agoLabel(last)})・来店${cv.length}回` : '来店記録なし') + (bt ? `・物販の購入合計 ${yen(bt)}` : '');
+const pt = cv.reduce((t,v)=> t + (v.price||0), 0);
+$('profStats').textContent = (last ? `最終来店 ${last.replace(/-/g,'/')}(${agoLabel(last)})・来店${cv.length}回` : '来店記録なし')
++ (pt||bt ? `・ご利用合計 ${yen(pt+bt)}` : '') + (pt&&bt ? `(施術${yen(pt)}+物販${yen(bt)})` : '');
+renderCompare(true);
 $('editProfileCard').classList.add('hidden');
 renderVisitList();
 showView('profileView');
@@ -586,10 +647,14 @@ asc.forEach((v,i)=>{ sinceOf[v.id] = i===0 ? '初回' : (()=>{ const d=daysBetwe
 $('visitList').innerHTML = list.map(v=>`
 <div class="visitCard">
 <div class="visitDate">${esc(v.date)}<span class="since">${sinceOf[v.id]}</span></div>
-${v.photos && v.photos.length ? `<div class="photoRow">${v.photos.filter(safeImg).map(p=>`<img src="${esc(p)}" alt="ネイル写真">`).join('')}</div>` : ''}
+${v.photos && v.photos.length ? `<div class="photoRow">${v.photos.filter(safeImg).map(p=>`<img src="${esc(p)}" alt="ネイル写真" data-zoom="1">`).join('')}</div>` : ''}
 ${v.gel ? `<div class="visitField"><b>使用ジェル・パーツ</b>${esc(v.gel)}</div>` : ''}
+${v.menu||v.price ? `<div class="visitField"><b>施術</b><div class="priceLine"><span>${esc(v.menu||'')}</span><span>${v.price?yen(v.price):''}</span></div></div>` : ''}
+${careOf(v).length ? `<div class="visitField"><b>深爪ケア 比較用の写真</b><div class="careRow">${careOf(v).map(c=>capImgHtml(c)).join('')}</div></div>` : ''}
+${v.careNote ? `<div class="visitField"><b>爪の状態メモ</b>${esc(v.careNote)}</div>` : ''}
 ${v.purchases && v.purchases.length ? `<div class="visitField"><b>購入ネイル用品</b><ul class="buyList">${v.purchases.map(b=>`<li><span>${esc(b.name)}${b.qty>1?` ×${b.qty}`:''}</span><span>${yen(b.qty*b.price)}</span></li>`).join('')}${v.purchases.length>1?`<li class="tot"><span>合計</span><span>${yen(buyTotal(v.purchases))}</span></li>`:''}</ul></div>` : ''}
 ${v.memo ? `<div class="visitField"><b>メモ</b>${esc(v.memo).replace(/\n/g,'<br>')}</div>` : ''}
+${v.price && buyTotal(v.purchases) ? `<div class="visitField"><div class="priceLine" style="font-weight:700;"><span>お会計合計</span><span>${yen(visitTotal(v))}</span></div></div>` : ''}
 <div class="visitActions">
 <button class="btn small ghost" data-edit="${v.id}">編集</button>
 <button class="btn small ghost" data-del="${v.id}">削除</button>
@@ -597,6 +662,7 @@ ${v.memo ? `<div class="visitField"><b>メモ</b>${esc(v.memo).replace(/\n/g,'<b
 </div>
 `).join('');
 $('visitEmpty').classList.toggle('hidden', list.length>0);
+renderCompare(false);
 
 $('visitList').querySelectorAll('[data-edit]').forEach(b=> b.addEventListener('click', ()=> openVisitForm(parseInt(b.dataset.edit,10)) ));
 $('visitList').querySelectorAll('[data-del]').forEach(b=> b.addEventListener('click', ()=>{
@@ -631,13 +697,19 @@ $('visitGel').value = v.gel||'';
 $('visitMemo').value = v.memo||'';
 pendingPhotos = [...(v.photos||[])];
 setBuyRows(v.purchases||[]);
+$('visitMenu').value = v.menu||''; $('visitPrice').value = v.price||'';
+pendingCare = careOf(v).map(c=>({...c})); $('careNote').value = v.careNote||'';
 } else {
 $('visitFormTitle').textContent = '来店記録を追加';
 $('visitDate').value = todayStr();
 $('visitGel').value = '';
 $('visitMemo').value = '';
 setBuyRows([]);
+const prevV = visits.filter(x=>x.customerId===currentCustomerId).sort((a,b)=> b.date.localeCompare(a.date)||b.id-a.id)[0];
+$('visitMenu').value = prevV ? (prevV.menu||'') : ''; $('visitPrice').value = '';
+pendingCare = []; $('careNote').value = '';
 }
+renderCareRef(); renderCarePreview();
 renderPhotoPreview();
 showView('visitFormView');
 }
@@ -670,6 +742,72 @@ $('buyRows').addEventListener('click', (e)=>{
 const b = e.target.closest('.rmBuy'); if(!b) return;
 b.parentElement.remove(); updateBuyTotal();
 });
+
+// ---------- 深爪ケア 比較用の写真 ----------
+function renderCarePreview(){
+$('carePreview').innerHTML = pendingCare.map((c,i)=> capImgHtml(c, i)).join('');
+}
+function renderCareRef(){
+// いま編集中の来店より前で、比較用写真がある直近の来店を「前回」として見せる(同じ角度で撮るための参考)
+const curDate = $('visitDate').value || todayStr();
+const prev = visits.filter(x=>x.customerId===currentCustomerId && x.id!==editingVisitId && careOf(x).length && x.date<=curDate)
+.sort((a,b)=> b.date.localeCompare(a.date)||b.id-a.id)[0];
+$('careRef').innerHTML = prev ? `<div style="margin-top:6px;">参考:前回(${esc(prev.date.replace(/-/g,'/'))})の写真</div><div class="refRow">${careOf(prev).map(c=>capImgHtml(c)).join('')}</div>` : '';
+}
+$('visitDate').addEventListener('change', renderCareRef);
+$('carePreview').addEventListener('click', (e)=>{
+const b = e.target.closest('[data-ci]'); if(!b) return;
+pendingCare.splice(parseInt(b.dataset.ci,10),1); renderCarePreview();
+});
+$('careInput').addEventListener('change', async (e)=>{
+const files = Array.from(e.target.files); const label = $('careLabel').value;
+let failed = 0;
+for(const f of files){ const d = await resizeImage(f); if(d) pendingCare.push({src:d, label}); else failed++; }
+e.target.value = '';
+renderCarePreview();
+if(failed) showError(`${failed}枚の写真を読み込めませんでした。JPEG・PNG形式の写真をお試しください。`); else clearError();
+});
+
+// ---------- 前回と今回の比較 ----------
+function renderCompare(resetSel){
+const list = visits.filter(v=>v.customerId===currentCustomerId && careOf(v).length)
+.sort((a,b)=> b.date.localeCompare(a.date)||b.id-a.id);
+$('compareCard').classList.toggle('hidden', list.length===0);
+if(!list.length) return;
+const opts = list.map(v=>`<option value="${v.id}">${esc(v.date.replace(/-/g,'/'))}${v.menu?' '+esc(v.menu):''}</option>`).join('');
+const a0 = $('cmpA').value, b0 = $('cmpB').value;
+$('cmpA').innerHTML = opts; $('cmpB').innerHTML = opts;
+if(resetSel || !list.some(v=>String(v.id)===a0)){ $('cmpB').value = String(list[0].id); $('cmpA').value = String((list[1]||list[0]).id); }
+else { $('cmpA').value = a0; $('cmpB').value = b0; }
+const A = list.find(v=>String(v.id)===$('cmpA').value), B = list.find(v=>String(v.id)===$('cmpB').value);
+const order = ['右手','左手','右足','左足','その他'];
+const rank = x=>{ const i=order.indexOf(x); return i<0?99:i; };
+const labels = [...new Set([...careOf(A),...careOf(B)].map(c=>c.label))].sort((x,y)=> rank(x)-rank(y));
+const cell = (c, d)=> c ? `<div class="cmpCell"><img src="${esc(c.src)}" alt="${esc(d)}の写真" data-zoom="1"></div>` : `<div class="cmpCell"><div class="none">この日の写真なし</div></div>`;
+const days = daysBetween(A.date, B.date);
+let h = '';
+if(A.id===B.id) h += '<p class="hint">ちがう日を選ぶと、2回分を並べて比べられます。写真が1回分しかないときは、次回の来店で撮ると比較できます。</p>';
+else h += `<p class="hint" style="margin:0 0 6px;">${days>=0?`${days}日間の変化`:'日付が逆になっています'}</p>`;
+h += `<div class="cmpGrid"><div class="cmpHead">${esc(A.date.replace(/-/g,'/'))}</div><div class="cmpHead">${esc(B.date.replace(/-/g,'/'))}</div>`;
+labels.forEach(l=>{
+const ca = careOf(A).filter(c=>c.label===l), cb = careOf(B).filter(c=>c.label===l);
+h += `<div class="cmpLabel">${esc(l)}</div>`;
+for(let i=0;i<Math.max(ca.length, cb.length);i++) h += cell(ca[i], A.date) + cell(cb[i], B.date);
+});
+if(A.careNote || B.careNote) h += `<div class="cmpNote">${esc(A.careNote||'—')}</div><div class="cmpNote">${esc(B.careNote||'—')}</div>`;
+h += '</div>';
+$('cmpBody').innerHTML = h;
+}
+$('cmpA').addEventListener('change', ()=> renderCompare(false));
+$('cmpB').addEventListener('change', ()=> renderCompare(false));
+
+// ---------- 写真の拡大表示 ----------
+document.addEventListener('click', (e)=>{
+const img = e.target.closest('img[data-zoom]'); if(!img) return;
+if(img.closest('#zoomBack')) return;
+$('zoomImg').src = img.src; $('zoomBack').classList.remove('hidden');
+});
+$('zoomBack').addEventListener('click', ()=>{ $('zoomBack').classList.add('hidden'); $('zoomImg').removeAttribute('src'); });
 
 function renderPhotoPreview(){
 $('photoPreview').innerHTML = pendingPhotos.map((p,i)=>`
@@ -731,11 +869,15 @@ const v = visits.find(v=>v.id===editingVisitId);
 v.date = date; v.gel = $('visitGel').value.trim(); v.memo = $('visitMemo').value.trim();
 v.photos = [...pendingPhotos];
 v.purchases = readBuyRows();
+v.menu = $('visitMenu').value.trim(); v.price = Math.max(0, Math.round(Number($('visitPrice').value)||0));
+v.carePhotos = pendingCare.map(c=>({...c})); v.careNote = $('careNote').value.trim();
 } else {
 visits.push({
 id: idCounter++, customerId: currentCustomerId, date,
 gel: $('visitGel').value.trim(), memo: $('visitMemo').value.trim(),
-photos: [...pendingPhotos], purchases: readBuyRows()
+photos: [...pendingPhotos], purchases: readBuyRows(),
+menu: $('visitMenu').value.trim(), price: Math.max(0, Math.round(Number($('visitPrice').value)||0)),
+carePhotos: pendingCare.map(c=>({...c})), careNote: $('careNote').value.trim()
 });
 }
 markDirty();
@@ -824,6 +966,8 @@ if(v && Number.isInteger(v.id) && seenC.has(v.customerId) && !seenV.has(v.id) &&
 seenV.add(v.id);
 vs.push({id:v.id, customerId:v.customerId, date:v.date, gel:str(v.gel), memo:str(v.memo),
 photos: Array.isArray(v.photos) ? v.photos.filter(safeImg) : [],
+menu: str(v.menu), price: Math.max(0, Math.round(Number(v.price)||0)), careNote: str(v.careNote),
+carePhotos: Array.isArray(v.carePhotos) ? v.carePhotos.filter(c=>c && safeImg(c.src)).map(c=>({src:c.src, label: typeof c.label==='string' && c.label ? c.label : 'その他'})) : [],
 purchases: Array.isArray(v.purchases) ? v.purchases.filter(b=>b && typeof b.name==='string' && b.name.trim()).map(b=>({
 name:b.name.trim(), qty:Math.max(1, Math.floor(Number(b.qty)||1)), price:Math.max(0, Math.round(Number(b.price)||0))
 })) : []});
@@ -841,7 +985,7 @@ function applyLoadedData(clean){
 customers = clean.customers;
 visits = clean.visits;
 idCounter = clean.idCounter;
-currentCustomerId = null; editingVisitId = null; pendingPhotos = [];
+currentCustomerId = null; editingVisitId = null; pendingPhotos = []; pendingCare = [];
 activeIndex = null; $('searchInput').value = '';
 markDirty(); // 読み込んだ内容も自動保存の対象にする
 renderIndexRow();
