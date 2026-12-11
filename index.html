@@ -4,6 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Customer Card</title>
+<meta name="theme-color" content="#B85C7A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="カルテ">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap');
 
@@ -127,10 +135,11 @@ footer{text-align:center;font-size:11.5px;color:var(--ink-soft);margin-top:20px;
 </header>
 
 <p class="hint" id="saveStatus" style="text-align:right;margin:-10px 0 12px;"></p>
+<div id="sgBox"></div>
 
 <div id="dataMenu" class="card hidden">
 <h2>データの保存・読み込み</h2>
-<p class="hint" style="margin-bottom:12px;">入力した内容は、この端末のブラウザに自動で保存されます。ただし、ブラウザのデータ消去・端末の故障や買い替え・iPhoneのSafariを長期間(目安7日)開かなかった場合などに消えることがあります。万一に備えて、定期的に「カルテを保存(JSON)」でバックアップを取ってください。写真も含めて1つのファイルにまとまります。<br>※「読み込み」を行うと、いま保存されているデータは読み込んだファイルの内容に置き換わります。</p>
+<p class="hint" style="margin-bottom:12px;">入力した内容は、この端末のブラウザに自動で保存されます。ただし、ブラウザのデータ消去・端末の故障や買い替え・iPhoneのSafariを長期間(目安7日)開かなかった場合などに消えることがあります。iPhoneは<b>ホーム画面に追加したアイコンから開く</b>と、7日で消える仕組みの対象外になります。Safari・Chrome・LINEやInstagramの中・ホーム画面のアイコンは、それぞれ保存場所が別なので、<b>いつも同じ場所から開いてください</b>。万一に備えて、定期的に「カルテを保存(JSON)」でバックアップを取ってください。写真も含めて1つのファイルにまとまります。<br>※「読み込み」を行うと、いま保存されているデータは読み込んだファイルの内容に置き換わります。</p>
 <div class="grid2">
 <button class="btn secondary" id="saveDataBtn">カルテを保存(JSON)</button>
 <button class="btn secondary" id="loadDataBtn">カルテを読み込む(JSON)</button>
@@ -704,19 +713,15 @@ openProfile(id);
 // ---------- data save/load ----------
 $('dataMenuBtn').addEventListener('click', ()=> $('dataMenu').classList.toggle('hidden') );
 
-function saveDataFile(){
+async function saveDataFile(){
 const payload = {customers, visits, idCounter, savedAt:new Date().toISOString()};
-const blob = new Blob([JSON.stringify(payload)], {type:'application/json'});
-const url = URL.createObjectURL(blob);
-const a = document.createElement('a');
-a.href=url; a.download = `CustomerCard_${todayStr()}.json`;
-document.body.appendChild(a); a.click(); document.body.removeChild(a);
-setTimeout(()=>URL.revokeObjectURL(url), 1000);
-dirty = false;
+const r = await SG.exportFile(`CustomerCard_${todayStr()}.json`, JSON.stringify(payload));
+if(r!=='cancel') dirty = false;
+return r;
 }
-$('saveDataBtn').addEventListener('click', ()=>{
-saveDataFile();
-showOk('保存しました。ダウンロードされたJSONファイルを大切に保管してください。');
+$('saveDataBtn').addEventListener('click', async ()=>{
+const r = await saveDataFile();
+if(r!=='cancel') showOk('バックアップを保存しました。保存したJSONファイルは、iPhoneの「ファイル」アプリやGoogleドライブなど、この端末以外の場所にも保管しておくと安心です。');
 });
 
 // 読み込んだデータの検査・整形(壊れたデータや不正なデータを取り除く)
@@ -800,6 +805,7 @@ const clean = sanitizeData(saved);
 customers = clean.customers; visits = clean.visits; idCounter = clean.idCounter;
 renderCustomerList();
 setSaveStatus(`前回のデータを復元しました(お客様${customers.length}名)`);
+if(window.SG) SG.render();
 } else {
 setSaveStatus('入力内容は自動で保存されます');
 }
@@ -809,6 +815,98 @@ if(navigator.storage && navigator.storage.persist) navigator.storage.persist().c
 autosaveWorks = false;
 setSaveStatus('⚠ この環境では自動保存が使えません。「データ」→「カルテを保存(JSON)」で保存してください', true);
 }
+})();
+</script>
+<script>
+window.SG_CFG = { key:"CustomerCard", appName:"カルテ", importLabel:"データ」→「カルテを読み込む(JSON)", hasData:()=> customers.length>0 || visits.length>0, backup:()=> $('saveDataBtn').click() };
+// ==== データ保護(ホーム画面・バックアップ案内) ====
+(function(){
+const CFG = window.SG_CFG;
+const ua = navigator.userAgent || '';
+const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+const standalone = navigator.standalone===true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+const inApp = /Line\/|Instagram|FBAN|FBAV|FB_IAB|MicroMessenger|TikTok|Twitter|YJApp|GSA\//i.test(ua);
+const K_BACKUP = CFG.key + ':lastBackup', K_HIDE = CFG.key + ':hideHomeTip';
+const ls = {
+get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
+set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+};
+const p2 = n=>String(n).padStart(2,'0');
+const today = ()=>{ const d=new Date(); return `${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`; };
+const daysSince = s=>{ const a=new Date(s+'T00:00:00'), b=new Date(today()+'T00:00:00'); return Math.round((b-a)/86400000); };
+const css = `
+.sg{border-radius:12px;padding:12px 14px;margin:0 0 12px;font-size:13px;line-height:1.7;}
+.sg b{font-weight:700;}
+.sg ol{margin:6px 0 4px;padding-left:1.4em;}
+.sg .sgRow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;}
+.sg button{font:inherit;font-size:13px;font-weight:600;border-radius:9px;padding:8px 12px;cursor:pointer;border:1px solid currentColor;background:#fff;}
+.sg.warn{background:#FBEAE0;color:#7A3B14;}
+.sg.info{background:#F3E3E8;color:#5E2A3C;}
+.sg.ok{background:transparent;color:#6B6058;padding:0;font-size:11.5px;text-align:right;margin:-6px 0 10px;}
+.sg.ok button{padding:3px 8px;font-size:11.5px;margin-left:6px;}`;
+const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+
+function render(){
+const box = document.getElementById('sgBox'); if(!box) return;
+let h = '';
+if(inApp){
+h += `<div class="sg warn"><b>⚠ LINE・Instagramなどのアプリの中で開いています</b><br>ここで入力したデータは、Safari・Chromeやホーム画面のアイコンからは見えません(保存場所が別です)。画面の「…」や共有ボタンから<b>「ブラウザで開く」(iPhoneはSafari)</b>を選び、ホーム画面に追加して使ってください。</div>`;
+} else if(isIOS && !standalone && ls.get(K_HIDE)!==today()){
+h += `<div class="sg info"><b>📱 ホーム画面に追加して使ってください</b><br>Safariのまま使うと、<b>7日ほど開かなかったときにデータが消える</b>ことがあります。ホーム画面のアイコンから開けば、この自動消去の対象外になります。
+<ol><li>画面下(または上)の共有ボタン <b>[↑]</b> をタップ</li><li>「<b>ホーム画面に追加</b>」をタップ(「Webアプリとして開く」がある場合はオン)</li><li>次からは、ホーム画面の「${CFG.appName}」アイコンから開く</li></ol>
+${CFG.hasData() ? `<b>すでにここで入力したデータがある方へ:</b>ホーム画面のアイコンとSafariは保存場所が別なので、データは自動では引き継がれません。先に下の「今すぐバックアップ」で保存し、ホーム画面のアイコンで開いてから「${CFG.importLabel}」で読み込んでください。<br>` : ''}
+※プライベートブラウズ(アドレスバーが黒っぽい状態)では、タブを閉じるとデータが消えます。
+<div class="sgRow">${CFG.hasData()?'<button type="button" data-sg="backup">今すぐバックアップ</button>':''}<button type="button" data-sg="hide">今日は表示しない</button></div></div>`;
+}
+if(CFG.hasData()){
+const last = ls.get(K_BACKUP);
+if(!last){
+h += `<div class="sg warn"><b>まだバックアップを取っていません。</b>機種変更や故障、ブラウザのデータ消去に備えて、バックアップを保存しておきましょう。<div class="sgRow"><button type="button" data-sg="backup">今すぐバックアップ</button></div></div>`;
+} else {
+const d = daysSince(last);
+if(d >= 7){
+h += `<div class="sg warn"><b>最後のバックアップから${d}日たっています</b>(${last.replace(/-/g,'/')})。週に1回を目安に保存しましょう。<div class="sgRow"><button type="button" data-sg="backup">今すぐバックアップ</button></div></div>`;
+} else {
+h += `<div class="sg ok">最後のバックアップ:${last.replace(/-/g,'/')}(${d===0?'今日':d+'日前'})<button type="button" data-sg="backup">バックアップ</button></div>`;
+}
+}
+}
+box.innerHTML = h;
+}
+
+document.addEventListener('click', e=>{
+const b = e.target.closest('[data-sg]'); if(!b) return;
+if(b.dataset.sg==='hide'){ ls.set(K_HIDE, today()); render(); }
+else if(b.dataset.sg==='backup'){ CFG.backup(); }
+});
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') render(); });
+
+// バックアップファイルを渡す(iPhoneは共有シートで「ファイルに保存」できるように)
+async function exportFile(filename, text){
+const blob = new Blob([text], {type:'application/json'});
+try{
+const file = new File([blob], filename, {type:'application/json'});
+if(isIOS && navigator.canShare && navigator.canShare({files:[file]})){
+await navigator.share({files:[file], title: filename});
+mark(); return 'shared';
+}
+}catch(err){
+if(err && err.name==='AbortError') return 'cancel';
+}
+const url = URL.createObjectURL(blob);
+const a = document.createElement('a');
+a.href = url; a.download = filename;
+document.body.appendChild(a); a.click(); document.body.removeChild(a);
+setTimeout(()=>URL.revokeObjectURL(url), 1000);
+mark(); return 'downloaded';
+}
+function mark(){ ls.set(K_BACKUP, today()); render(); }
+
+// 容量不足でも消さないようブラウザにお願いする(許可されない場合もあります)
+try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{}); }catch(e){}
+
+window.SG = { render, exportFile, isIOS, standalone, inApp };
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', render); else render();
 })();
 </script>
 </body>
